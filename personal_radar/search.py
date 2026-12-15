@@ -77,7 +77,7 @@ def select_search_targets(
     refresh_days = int(config.settings.get("search", {}).get("refresh_days", 14))
     cutoff = datetime.now().astimezone() - timedelta(days=refresh_days)
     state = store.competition_state()
-    candidates = [item for item in catalog if not item.planned]
+    candidates = [item for item in catalog if item.opportunity_candidate]
 
     def due(item: CatalogCompetition) -> bool:
         checked = _parse_time(state.get(item.no, {}).get("last_checked"))

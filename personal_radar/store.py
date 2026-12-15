@@ -123,6 +123,31 @@ class PersonalStore:
             self.upsert_competition(item)
         self.conn.commit()
 
+    def prune_to_catalog(self, catalog_numbers: set[int]) -> dict:
+        """从自用库删除已从工作目录移除的赛事及其历史证据。"""
+        numbers = sorted(catalog_numbers)
+        if not numbers:
+            return {"competitions": 0, "evidence": 0, "assessments": 0}
+        placeholders = ",".join("?" for _ in numbers)
+        evidence = self.conn.execute(
+            f"DELETE FROM evidence WHERE competition_no NOT IN ({placeholders})",
+            numbers,
+        ).rowcount
+        assessments = self.conn.execute(
+            f"DELETE FROM assessments WHERE catalog_no NOT IN ({placeholders})",
+            numbers,
+        ).rowcount
+        competitions = self.conn.execute(
+            f"DELETE FROM competitions WHERE catalog_no NOT IN ({placeholders})",
+            numbers,
+        ).rowcount
+        self.conn.commit()
+        return {
+            "competitions": competitions,
+            "evidence": evidence,
+            "assessments": assessments,
+        }
+
     def add_evidence(self, item: Evidence) -> bool:
         cur = self.conn.execute(
             """
@@ -277,7 +302,8 @@ class PersonalStore:
             "SELECT COUNT(*) FROM evidence"
         ).fetchone()[0]
         checked = self.conn.execute(
-            "SELECT COUNT(*) FROM competitions WHERE last_checked IS NOT NULL"
+            "SELECT COUNT(*) FROM competitions "
+            "WHERE last_checked IS NOT NULL AND opportunity_candidate = 1"
         ).fetchone()[0]
         runs = self.conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
         return {

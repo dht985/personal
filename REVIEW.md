@@ -30,6 +30,9 @@ python -m unittest tests.test_personal_radar -v
 
 自用版只处理 2026 认定目录，只输出“机会型水赛榜”；高质量竞赛由本人自行查看，
 不进入自用版的评分与排序。
+明显要求化工、医学、外语文学、财会审计等特定专业能力的目录条目会直接跳过，
+并从自用版工作目录和数据库中移除，不参与每周检索；排除词表在
+`config/personal_rules.toml` 的 `[eligibility]`。官方原始目录不改，仍供展示版使用。
 它使用独立包 `personal_radar/`、配置 `config/personal_*.toml`、数据库
 `personal_data/personal_radar.db` 和输出目录 `personal_outbox/`。
 外校校内赛证据不会计为云大适用规则；来源缺失时只进入待核实。

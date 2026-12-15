@@ -33,12 +33,14 @@ class TestPersonalCatalog(unittest.TestCase):
         cls.by_no = {item.no: item for item in cls.catalog.entries}
 
     def test_catalog_is_fixed_to_2026_entries(self):
-        self.assertEqual(len(self.catalog.entries), 111)
+        self.assertEqual(self.catalog.source_count, 111)
+        self.assertEqual(self.catalog.professional_excluded_count, 34)
+        self.assertEqual(len(self.catalog.entries), 77)
         self.assertEqual(self.catalog.version, "2026版")
 
     def test_weekly_refresh_budget_covers_entire_catalog(self):
         search = self.config.settings["search"]
-        self.assertGreaterEqual(search["max_competitions_per_run"], 109)
+        self.assertGreaterEqual(search["max_competitions_per_run"], 75)
         self.assertLessEqual(search["refresh_days"], 7)
         script = (ROOT / "scripts" / "run_personal_weekly.ps1").read_text(
             encoding="utf-8"
@@ -62,10 +64,16 @@ class TestPersonalCatalog(unittest.TestCase):
         self.assertFalse(new_humanities.high_quality_candidate)
         self.assertTrue(new_humanities.opportunity_candidate)
         self.assertEqual(new_humanities.cs_fit, "不参与")
-        chemistry = self.by_no[10]
-        self.assertTrue(chemistry.opportunity_candidate)
         icpc = self.by_no[12]
         self.assertFalse(icpc.high_quality_candidate)
+
+    def test_obviously_non_cs_professional_competitions_are_skipped(self):
+        for no in (10, 36, 37, 60, 89):
+            self.assertNotIn(no, self.by_no)
+        # 跨专业“水赛”与用户人工确认的机会不被误删。
+        for no in (4, 5, 79):
+            self.assertFalse(self.by_no[no].excluded_professional)
+            self.assertTrue(self.by_no[no].opportunity_candidate)
 
     def test_opportunity_rotation_does_not_put_all_class_two_behind_class_four(self):
         hints = {
@@ -113,8 +121,12 @@ class TestPersonalCatalog(unittest.TestCase):
                     limit=120,
                     force=True,
                 )
-                self.assertEqual(len(all_targets), 109)
-                self.assertTrue(all(not item.planned for item in all_targets))
+                eligible = [
+                    item for item in self.catalog.entries
+                    if item.opportunity_candidate
+                ]
+                self.assertEqual(len(all_targets), len(eligible))
+                self.assertTrue(all(item.opportunity_candidate for item in all_targets))
             finally:
                 store.close()
 
@@ -280,11 +292,13 @@ class TestPersonalPipeline(unittest.TestCase):
                 offline=True,
                 no_search=False,
             )
-            self.assertEqual(payload["stats"]["catalog_total"], 111)
+            self.assertEqual(payload["stats"]["catalog_total"], 77)
+            self.assertEqual(payload["stats"]["source_catalog_total"], 111)
+            self.assertEqual(payload["stats"]["professional_excluded"], 34)
             self.assertTrue(all(1 <= row["catalog_no"] <= 111 for row in payload["all"]))
             self.assertEqual(
                 len({row["catalog_no"] for row in payload["all"]}),
-                111,
+                77,
             )
             self.assertTrue(Path(paths["digest"]).exists())
             self.assertTrue(Path(paths["dashboard"]).exists())
@@ -292,7 +306,7 @@ class TestPersonalPipeline(unittest.TestCase):
             dashboard = lxml_html.fromstring(
                 Path(paths["dashboard"]).read_text(encoding="utf-8")
             )
-            self.assertEqual(len(dashboard.xpath("//tbody/tr")), 111)
+            self.assertEqual(len(dashboard.xpath("//tbody/tr")), 77)
             self.assertNotIn("high_quality", payload)
             self.assertNotIn("高质量遗漏榜", Path(paths["digest"]).read_text(encoding="utf-8"))
 

@@ -55,7 +55,10 @@ def assess_opportunity(
         else:
             status = "暂不突出"
     else:
-        status = "已规划，不推荐"
+        if item.excluded_professional:
+            status = "明显专业不符，跳过"
+        else:
+            status = "已规划，不推荐"
 
     tags: list[str] = []
     if signals.opportunity_recommended or curated_recommended:
@@ -84,6 +87,8 @@ def assess_opportunity(
         "department": item.department,
         "owner": item.owner,
         "planned": item.planned,
+        "excluded_professional": item.excluded_professional,
+        "exclusion_reason": item.exclusion_reason,
         "curated_opportunity": item.curated_opportunity,
         "opportunity_candidate": item.opportunity_candidate,
         "tags": tags,

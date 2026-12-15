@@ -22,6 +22,8 @@ class CatalogCompetition:
     cs_fit: str
     cs_reason: str
     planned: bool
+    excluded_professional: bool
+    exclusion_reason: str
     curated_opportunity: bool
     high_quality_candidate: bool
     opportunity_candidate: bool
@@ -36,6 +38,8 @@ class CatalogSnapshot:
     version: str
     source_sha256: str
     file_sha256: str
+    source_count: int
+    professional_excluded_count: int
     entries: list[CatalogCompetition]
 
 
@@ -46,6 +50,21 @@ def _planned(name: str, planned_names: list[str]) -> bool:
         if alias and (target == alias or alias in target):
             return True
     return False
+
+
+def _professional_exclusion(
+    name: str,
+    department: str,
+    rules: dict,
+) -> tuple[bool, str]:
+    terms = rules.get("eligibility", {}).get("excluded_professional_terms", [])
+    hits = [term for term in terms if term.lower() in (name or "").lower()]
+    if not hits:
+        return False, ""
+    return (
+        True,
+        f"名称明确要求非计科专业能力：{'、'.join(hits[:3])}（{department or '未标注承办单位'}）",
+    )
 
 
 def opportunity_priority_hint(name: str, rules: dict) -> int:
@@ -67,8 +86,18 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
     }
 
     entries: list[CatalogCompetition] = []
+    professional_excluded_count = 0
     for item in data.get("entries", []):
         planned = _planned(item.get("name", ""), planned_names)
+        excluded_professional, exclusion_reason = _professional_exclusion(
+            item.get("name", ""),
+            item.get("dept", ""),
+            rules,
+        )
+        if excluded_professional:
+            # 自用工作目录中彻底移除明显非计科专业赛；原始官方目录保持不变。
+            professional_excluded_count += 1
+            continue
         curated = normalize_name(item.get("name", "")) in curated_names
         entries.append(
             CatalogCompetition(
@@ -81,10 +110,12 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
                 cs_fit="不参与",
                 cs_reason="自用版只筛选机会型赛事",
                 planned=planned,
+                excluded_professional=False,
+                exclusion_reason="",
                 curated_opportunity=curated,
                 high_quality_candidate=False,
                 # 除已规划赛事外，目录内赛事都保留为机会榜调查对象。
-                # 类别不同、与计算机相关性弱，都不构成资格排除。
+                # 类别不同不排除；但明显要求其他专业训练的赛事直接跳过。
                 opportunity_candidate=not planned,
             )
         )
@@ -93,6 +124,8 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
         version=meta.get("version", ""),
         source_sha256=meta.get("sha256", ""),
         file_sha256=hashlib.sha256(raw).hexdigest(),
+        source_count=len(data.get("entries", [])),
+        professional_excluded_count=professional_excluded_count,
         entries=entries,
     )
 

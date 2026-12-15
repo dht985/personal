@@ -76,7 +76,9 @@ def render_markdown(payload: dict) -> str:
         "# 自用版竞赛机会“水赛”雷达",
         "",
         f"- 生成时间：{payload['generated_at']}",
-        f"- 目录：{payload['catalog']['title']}（{stats['catalog_total']} 项）",
+        f"- 源目录：{payload['catalog']['title']}（{stats['source_catalog_total']} 项）",
+        f"- 自用工作目录：{stats['catalog_total']} 项；"
+        f"明显非计科专业赛已永久移除 {stats.get('professional_excluded', 0)} 项",
         "- 职责：只筛选机会型“水赛”；不管理高质量竞赛、不判断综测赋分",
         f"- 已排除的本人计划赛事："
         + "、".join(payload["scope"].get("planned_excluded") or ["无"]),
@@ -146,7 +148,7 @@ def render_markdown(payload: dict) -> str:
             "- 机会型赛事不限目录类别和专业相关性，但要求符合计科本科生参赛条件。",
             "- “没有搜到”不等于“水”；缺少证据不会虚构获奖比例。",
             "- 社区“水赛”评价只作辅助证据，最终仍需以官方规则为准。",
-            "- 完整 111 项目录覆盖与逐项状态见同目录的 `dashboard.html`。",
+            f"- 完整 {stats['catalog_total']} 项自用工作目录与逐项状态见同目录的 `dashboard.html`。",
             "",
         ]
     )
@@ -236,12 +238,16 @@ def render_dashboard(payload: dict) -> str:
     coverage_rows = []
     for row in payload.get("all", []):
         search_state = row.get("search_state") or {}
-        status = (
-            "已规划，排除"
-            if row.get("planned")
-            else row.get("opportunity_status") or "未评估"
-        )
-        searched = "已检索" if search_state.get("last_checked") else "未检索"
+        if row.get("planned"):
+            status = "已规划，排除"
+        elif row.get("excluded_professional"):
+            status = "明显专业不符，跳过"
+        else:
+            status = row.get("opportunity_status") or "未评估"
+        if row.get("planned") or row.get("excluded_professional"):
+            searched = "跳过"
+        else:
+            searched = "已检索" if search_state.get("last_checked") else "未检索"
         coverage_rows.append(
             "<tr>"
             f"<td>{row['catalog_no']}</td>"
@@ -287,12 +293,13 @@ def render_dashboard(payload: dict) -> str:
 <body>
 <header>
   <h1>自用版竞赛机会“水赛”雷达</h1>
-  <p>只筛选认定目录内低门槛、低投入、较易获奖的机会型赛事；不管理高质量竞赛，不判断综测赋分。</p>
+  <p>自用工作目录已永久移除明显非计科专业赛，只筛选剩余机会型赛事；不管理高质量竞赛，不判断综测赋分。</p>
   <p>生成时间：{html.escape(payload['generated_at'])}</p>
 </header>
 <main>
   <div class="stats">
-    <div class="stat"><b>{stats['catalog_total']}</b>目录赛事</div>
+    <div class="stat"><b>{stats['catalog_total']}</b>自用工作目录</div>
+    <div class="stat"><b>{stats.get('professional_excluded', 0)}</b>专业赛已移除</div>
     <div class="stat"><b>{stats['searched']}</b>已定向检索</div>
     <div class="stat"><b>{search_summary}</b>本轮检索成功</div>
     <div class="stat"><b>{stats['opportunity_recommended_total']}</b>机会型候选</div>
@@ -315,7 +322,7 @@ def render_dashboard(payload: dict) -> str:
   </section>
   <section>
     <h2>完整目录覆盖</h2>
-    <p class="lead">完整 {stats['catalog_total']} 项都保留在这里，未推荐项目也能查到当前状态。</p>
+    <p class="lead">完整 {stats['catalog_total']} 项自用工作目录保留在这里，未推荐项目也能查到当前状态；已移除的专业赛不在表中。</p>
     <details>
       <summary>展开完整 {stats['catalog_total']} 项目录覆盖表</summary>
       <div class="table-wrap">

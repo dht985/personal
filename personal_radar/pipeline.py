@@ -35,6 +35,9 @@ def run_personal_pipeline(
     catalog = load_catalog(config)
     store = PersonalStore(config.db_path)
     try:
+        prune_result = store.prune_to_catalog(
+            {item.no for item in catalog.entries}
+        )
         store.sync_catalog(catalog.entries)
         snapshot = import_display_snapshot(
             config,
@@ -72,7 +75,11 @@ def run_personal_pipeline(
             result = assess_opportunity(item, evidences, config.rules)
             item_state = state.get(item.no, {})
             result["search_state"] = item_state
-            if result["evidence_count"] == 0 and item_state.get("last_checked"):
+            if (
+                item.opportunity_candidate
+                and result["evidence_count"] == 0
+                and item_state.get("last_checked")
+            ):
                 if item_state.get("last_search_ok"):
                     result["opportunity_status"] = "已检索，暂无有效证据"
                     if "尚未取得资料" in result["tags"]:
@@ -136,7 +143,9 @@ def run_personal_pipeline(
 
         counts = {
             "catalog_total": len(catalog.entries),
+            "source_catalog_total": catalog.source_count,
             "planned_excluded": sum(1 for row in assessments if row["planned"]),
+            "professional_excluded": catalog.professional_excluded_count,
             "opportunity_recommended_total": len(recommended),
             "opportunity_curated": sum(
                 1 for row in recommended if row.get("curated_opportunity")
@@ -144,12 +153,15 @@ def run_personal_pipeline(
             "opportunity_pending": len(pending),
             "opportunity_no_evidence": len(no_evidence),
             "evidence_covered": sum(
-                1 for row in assessments if row["evidence_count"] > 0
+                1
+                for row in assessments
+                if row["opportunity_candidate"] and row["evidence_count"] > 0
             ),
             "searched": sum(
                 1
                 for row in assessments
-                if row.get("search_state", {}).get("last_checked")
+                if row["opportunity_candidate"]
+                and row.get("search_state", {}).get("last_checked")
             ),
         }
         payload = {
@@ -167,6 +179,10 @@ def run_personal_pipeline(
                 "checks_comprehensive_score": False,
                 "high_quality_managed": False,
                 "planned_excluded": config.rules.get("planned", {}).get("names", []),
+                "professional_exclusion_rule": (
+                    "名称明确要求化学、医学、外语文学、财会审计、实验物理或"
+                    "特定工程专业训练的赛事从自用工作目录和数据库永久移除"
+                ),
                 "opportunity_rule": (
                     "目录内全部类别 + 计科可参加 + 低门槛/低投入 + 较易获奖；"
                     "不要求计算机相关"
@@ -180,9 +196,13 @@ def run_personal_pipeline(
                 "version": catalog.version,
                 "source_sha256": catalog.source_sha256,
                 "file_sha256": catalog.file_sha256,
+                "source_count": catalog.source_count,
+                "professional_excluded_count": catalog.professional_excluded_count,
+                "working_count": len(catalog.entries),
             },
             "stats": counts,
             "snapshot_import": snapshot,
+            "catalog_prune": prune_result,
             "search": search,
             "opportunities": recommended,
             "opportunity_pending": pending[:30],
