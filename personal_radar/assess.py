@@ -54,6 +54,7 @@ def assess_competition(
     high_quality_status: str | None = None
     high_quality_reasons: list[str] = []
     high_quality_risks: list[str] = []
+    curated_recommended = False
 
     if item.high_quality_candidate:
         minimum = int(rules.get("high_quality", {}).get("minimum_award_ease", 25))
@@ -95,6 +96,9 @@ def assess_competition(
     if item.opportunity_candidate:
         if signals.explicit_ineligible:
             opportunity_status = "资格不符"
+        elif item.curated_opportunity:
+            curated_recommended = True
+            opportunity_status = "人工确认机会候选"
         elif signals.opportunity_recommended:
             opportunity_status = "推荐关注"
         elif not evidences:
@@ -109,8 +113,18 @@ def assess_competition(
     tags: list[str] = []
     if high_quality_status == "推荐核验":
         tags.append("高质量遗漏")
-    if signals.opportunity_recommended:
+    if signals.opportunity_recommended or curated_recommended:
         tags.append("机会型水赛候选")
+    if curated_recommended:
+        tags.append("本人已确认值得尝试")
+        signals.reasons.insert(
+            0,
+            "本人已明确确认：该项目属于值得尝试的低投入机会型赛事",
+        )
+        signals.risks.insert(
+            0,
+            "该项当前包含本人判断，官方获奖比例或公开低投入证据仍待补充",
+        )
     if signals.signals and any(
         signal.kind == "community_easy_award" for signal in signals.signals
     ):
@@ -127,6 +141,7 @@ def assess_competition(
         "cs_fit": item.cs_fit,
         "cs_reason": item.cs_reason,
         "planned": item.planned,
+        "curated_opportunity": item.curated_opportunity,
         "high_quality_candidate": item.high_quality_candidate,
         "opportunity_candidate": item.opportunity_candidate,
         "tags": tags,
@@ -136,7 +151,9 @@ def assess_competition(
         "high_quality_risks": high_quality_risks,
         "opportunity_score": signals.opportunity_score,
         "opportunity_status": opportunity_status,
-        "opportunity_recommended": signals.opportunity_recommended,
+        "opportunity_recommended": (
+            signals.opportunity_recommended or curated_recommended
+        ),
         "award_ease_score": signals.award_ease_score,
         "award_ease_verified": signals.award_ease_verified,
         "confidence": signals.confidence,

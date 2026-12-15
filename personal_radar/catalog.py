@@ -22,6 +22,7 @@ class CatalogCompetition:
     cs_fit: str
     cs_reason: str
     planned: bool
+    curated_opportunity: bool
     high_quality_candidate: bool
     opportunity_candidate: bool
 
@@ -72,6 +73,12 @@ def _classify(
     return "弱", "目录名称与承办单位未体现计算机核心内容"
 
 
+def opportunity_priority_hint(name: str, rules: dict) -> int:
+    """机会候选的轮转优先级；不参与是否计入机会榜的判定。"""
+    terms = rules.get("opportunity", {}).get("priority_terms", [])
+    return sum(1 for term in terms if term.lower() in (name or "").lower())
+
+
 def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
     path = config.catalog_path
     raw = path.read_bytes()
@@ -82,6 +89,10 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
     allowed_categories = set(hq.get("categories", ["一类", "二类"]))
     required_fit = set(hq.get("cs_fit_required", ["核心", "相关"]))
     planned_names = rules.get("planned", {}).get("names", [])
+    curated_names = {
+        normalize_name(name)
+        for name in rules.get("opportunity", {}).get("curated_names", [])
+    }
 
     entries: list[CatalogCompetition] = []
     for item in data.get("entries", []):
@@ -89,6 +100,7 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
             item.get("name", ""), item.get("dept", ""), rules
         )
         planned = _planned(item.get("name", ""), planned_names)
+        curated = normalize_name(item.get("name", "")) in curated_names
         quality = (
             not planned
             and item.get("category") in allowed_categories
@@ -104,6 +116,7 @@ def load_catalog(config: PersonalConfig) -> CatalogSnapshot:
                 cs_fit=cs_fit,
                 cs_reason=cs_reason,
                 planned=planned,
+                curated_opportunity=curated,
                 high_quality_candidate=quality,
                 # 除已规划赛事外，目录内赛事都保留为机会榜调查对象。
                 # 类别不同、与计算机相关性弱，都不构成资格排除。

@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 
 from .assess import assess_competition
-from .catalog import load_catalog
+from .catalog import load_catalog, opportunity_priority_hint
 from .config import PersonalConfig, load_personal_config
 from .evidence import now_iso
 from .ingest import import_display_snapshot
@@ -74,7 +74,19 @@ def run_personal_pipeline(
                 item.no, limit=evidence_limit
             )
             result = assess_competition(item, evidences, config.rules)
-            result["search_state"] = state.get(item.no, {})
+            item_state = state.get(item.no, {})
+            result["search_state"] = item_state
+            if result["evidence_count"] == 0 and item_state.get("last_checked"):
+                if item_state.get("last_search_ok"):
+                    result["opportunity_status"] = "已检索，暂无有效证据"
+                    if "尚未取得资料" in result["tags"]:
+                        result["tags"].remove("尚未取得资料")
+                        result["tags"].append("检索完成但无有效证据")
+                else:
+                    result["opportunity_status"] = "检索受限，待重试"
+                    if "尚未取得资料" in result["tags"]:
+                        result["tags"].remove("尚未取得资料")
+                        result["tags"].append("检索未完整完成")
             assessments.append(result)
             store.save_assessment(
                 item.no,
@@ -108,6 +120,7 @@ def run_personal_pipeline(
                 if not row["high_quality_candidate"]
             ],
             key=lambda row: (
+                0 if row.get("curated_opportunity") else 1,
                 -row["opportunity_score"],
                 row["catalog_no"],
             ),
@@ -124,6 +137,19 @@ def run_personal_pipeline(
             key=lambda row: (
                 -row["opportunity_score"],
                 -row["confidence"],
+                row["catalog_no"],
+            ),
+        )
+        opportunity_no_evidence = sorted(
+            [
+                row
+                for row in assessments
+                if row["opportunity_candidate"]
+                and not row["opportunity_recommended"]
+                and row["evidence_count"] == 0
+            ],
+            key=lambda row: (
+                -opportunity_priority_hint(row["name"], config.rules),
                 row["catalog_no"],
             ),
         )
@@ -144,6 +170,10 @@ def run_personal_pipeline(
             "opportunity_recommended_listed": len(opportunity_only),
             "opportunity_dual_tagged": len(opportunity_recommended)
             - len(opportunity_only),
+            "opportunity_curated": sum(
+                1 for row in opportunity_recommended if row.get("curated_opportunity")
+            ),
+            "opportunity_no_evidence": len(opportunity_no_evidence),
             "evidence_covered": sum(
                 1 for row in assessments if row["evidence_count"] > 0
             ),
@@ -172,6 +202,9 @@ def run_personal_pipeline(
                     "目录内全部类别 + 计科可参加 + 低门槛/低投入 + 较易获奖；"
                     "不要求计算机相关"
                 ),
+                "curated_opportunities": config.rules.get("opportunity", {}).get(
+                    "curated_names", []
+                ),
             },
             "catalog": {
                 "title": catalog.title,
@@ -185,6 +218,7 @@ def run_personal_pipeline(
             "high_quality": high_quality,
             "opportunities": opportunity_only,
             "opportunity_pending": opportunity_pending[:30],
+            "opportunity_no_evidence": opportunity_no_evidence[:40],
             "all": assessments,
         }
         _write_json(config.latest_json_path, payload)

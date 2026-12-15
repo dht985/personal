@@ -65,6 +65,11 @@ def _opportunity_markdown(row: dict) -> list[str]:
         f" / 获奖 {breakdown['award']} / 交叉证据 {breakdown['evidence']}）",
         f"- 目录：{row['category']}；不要求与计算机专业相关",
     ]
+    if row.get("curated_opportunity"):
+        lines.append(
+            "- 人工确认：本人已指定为值得尝试的机会型赛事；"
+            "外部获奖比例和投入证据仍以实际检索结果为准"
+        )
     if row["reasons"]:
         lines.append(f"- 推荐依据：{'；'.join(row['reasons'][:5])}")
     if row["risks"]:
@@ -110,6 +115,7 @@ def render_markdown(payload: dict) -> str:
             "",
             f"不限目录类别，也不要求与计算机相关。"
             f"达到推荐条件共 {stats['opportunity_recommended_total']} 项；"
+            f"其中本人人工确认 {stats.get('opportunity_curated', 0)} 项；"
             f"其中与高质量榜重叠、已合并展示 {stats['opportunity_dual_tagged']} 项。",
             "",
         ]
@@ -139,6 +145,24 @@ def render_markdown(payload: dict) -> str:
                 f"- {row['name']}（{row['category']}）："
                 f"{row['opportunity_score']}/100，{row['opportunity_status']}；"
                 f"已取得 {row['evidence_count']} 条证据"
+            )
+        lines.append("")
+
+    no_evidence = payload.get("opportunity_no_evidence") or []
+    if no_evidence:
+        lines.extend(
+            [
+                "## 机会候选：暂无有效证据",
+                "",
+                f"目录内有 **{stats.get('opportunity_no_evidence', len(no_evidence))} 项**"
+                "已经完成检索但没有取得有效资料。以下按机会特征排序，并不代表"
+                "已经推荐；后续每周任务会继续复查：",
+                "",
+            ]
+        )
+        for row in no_evidence[:20]:
+            lines.append(
+                f"- {row['name']}（{row['category']}，{row['department']}）"
             )
         lines.append("")
 
@@ -234,6 +258,37 @@ def render_dashboard(payload: dict) -> str:
         f"{row['opportunity_score']}/100，{row['evidence_count']} 条证据）</li>"
         for row in payload.get("opportunity_pending", [])[:10]
     )
+    no_evidence_rows = payload.get("opportunity_no_evidence", [])[:20]
+    no_evidence = "".join(
+        f"<li>{html.escape(row['name'])}（{html.escape(row['category'])}，"
+        f"{html.escape(row['department'])}）</li>"
+        for row in no_evidence_rows
+    )
+    coverage_rows = []
+    for row in payload.get("all", []):
+        search_state = row.get("search_state") or {}
+        if row.get("planned"):
+            status = "已规划，排除"
+        else:
+            status_parts = []
+            if row.get("high_quality_status"):
+                status_parts.append("高质量：" + row["high_quality_status"])
+            if row.get("opportunity_status"):
+                status_parts.append("机会：" + row["opportunity_status"])
+            status = "；".join(status_parts) or "未评估"
+        searched = "已检索" if search_state.get("last_checked") else "未检索"
+        coverage_rows.append(
+            "<tr>"
+            f"<td>{row['catalog_no']}</td>"
+            f"<td>{html.escape(row['category'])}</td>"
+            f"<td>{html.escape(row['name'])}</td>"
+            f"<td>{html.escape(row['cs_fit'])}</td>"
+            f"<td>{searched}</td>"
+            f"<td>{row['evidence_count']}</td>"
+            f"<td>{html.escape(status)}</td>"
+            "</tr>"
+        )
+    coverage_table = "".join(coverage_rows)
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -259,6 +314,10 @@ def render_dashboard(payload: dict) -> str:
       color:#1647a8;margin:0 6px 4px 0;font-size:12px}}
     .sources{{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}}
     a{{color:#165dff}} footer{{color:var(--muted);margin:30px 0 50px;font-size:13px}}
+    details{{margin-top:12px;background:white;border:1px solid var(--line);border-radius:12px;padding:14px}}
+    summary{{cursor:pointer;font-weight:700}} .table-wrap{{overflow:auto;margin-top:12px}}
+    table{{width:100%;border-collapse:collapse;font-size:13px}} th,td{{border-bottom:1px solid var(--line);
+      padding:7px 8px;text-align:left;vertical-align:top}} th{{position:sticky;top:0;background:#eef3fb}}
   </style>
 </head>
 <body>
@@ -270,6 +329,7 @@ def render_dashboard(payload: dict) -> str:
 <main>
   <div class="stats">
     <div class="stat"><b>{stats['catalog_total']}</b>目录赛事</div>
+    <div class="stat"><b>{stats['searched']}</b>已定向检索</div>
     <div class="stat"><b>{stats['high_quality_recommended']}</b>高质量推荐核验</div>
     <div class="stat"><b>{stats['opportunity_recommended_total']}</b>机会型候选（含合并项）</div>
     <div class="stat"><b>{stats['evidence_covered']}</b>已有证据</div>
@@ -288,6 +348,25 @@ def render_dashboard(payload: dict) -> str:
     <h2>机会候选：证据尚不完整</h2>
     <p class="lead">下面的项目还不能可靠判定为“值得一试的水赛”。</p>
     <ul>{pending or '<li>暂无</li>'}</ul>
+  </section>
+  <section>
+    <h2>机会候选：暂无有效证据</h2>
+    <p class="lead">目录内有 {stats.get('opportunity_no_evidence', 0)} 项已经完成检索但没有取得有效资料；下面不代表推荐。</p>
+    <ul>{no_evidence or '<li>暂无</li>'}</ul>
+  </section>
+  <section>
+    <h2>完整目录覆盖</h2>
+    <p class="lead">共 {stats['catalog_total']} 项；覆盖表保留全部目录条目，未推荐的项目也能查到当前状态。</p>
+    <details>
+      <summary>展开完整 {stats['catalog_total']} 项目录覆盖表</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>序号</th><th>类别</th><th>赛事</th><th>CS相关性</th>
+          <th>检索</th><th>证据数</th><th>当前状态</th></tr></thead>
+          <tbody>{coverage_table}</tbody>
+        </table>
+      </div>
+    </details>
   </section>
   <footer>
     社区“水赛”评价只作辅助证据；“没有搜到”不等于“水”，最终以官方规则为准。

@@ -21,7 +21,7 @@ from radar.sources import (
 )
 from radar.textutil import clean_text, normalize_name
 
-from .catalog import CatalogCompetition
+from .catalog import CatalogCompetition, opportunity_priority_hint
 from .config import PersonalConfig
 from .evidence import (
     Evidence,
@@ -48,14 +48,6 @@ def _result_is_relevant(name: str, title: str) -> bool:
     # 去掉“国际大学生”等通用修饰，保留足以区分赛事的核心名称。
     core = target.replace("国际大学生", "")
     return len(core) >= 6 and core in result
-
-
-def _accessible_hint(item: CatalogCompetition) -> int:
-    terms = (
-        "能力", "素养", "应用", "挑战赛", "创新", "创意", "模拟", "电子商务",
-        "设计", "数字", "信息", "职业规划", "人力资源管理",
-    )
-    return sum(1 for term in terms if term in item.name)
 
 
 def _parse_time(value: str | None) -> datetime | None:
@@ -92,16 +84,14 @@ def select_search_targets(
         return force or checked is None or checked < cutoff
 
     eligible = [item for item in candidates if due(item)]
-    category_rank = {"四类": 0, "三类": 1, "二类": 2, "一类": 3}
-
     def priority(item: CatalogCompetition):
         checked = _parse_time(state.get(item.no, {}).get("last_checked"))
-        # 高质量候选必须覆盖；其后优先探索类别较低、入口型特征较多的机会赛事。
-        # 这只是轮转顺序，不会排除任何目录条目。
+        # 高质量候选必须覆盖；随后按机会特征跨一至四类轮转，不能把
+        # 二类/三类中的低门槛赛事排到所有四类赛事之后。
         return (
             0 if item.high_quality_candidate else 1,
-            category_rank.get(item.category, 4),
-            -_accessible_hint(item),
+            0 if item.curated_opportunity else 1,
+            -opportunity_priority_hint(item.name, config.rules),
             checked or datetime.min.replace(tzinfo=datetime.now().astimezone().tzinfo),
             item.no,
         )

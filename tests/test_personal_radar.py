@@ -9,15 +9,19 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from lxml import html as lxml_html
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from personal_radar.assess import assess_competition  # noqa: E402
-from personal_radar.catalog import load_catalog  # noqa: E402
+from personal_radar.catalog import load_catalog, opportunity_priority_hint  # noqa: E402
 from personal_radar.config import load_personal_config  # noqa: E402
 from personal_radar.evidence import Evidence  # noqa: E402
 from personal_radar.pipeline import run_personal_pipeline  # noqa: E402
 from personal_radar.search import _result_is_relevant  # noqa: E402
+from personal_radar.search import select_search_targets  # noqa: E402
+from personal_radar.store import PersonalStore  # noqa: E402
 from personal_radar.signals import _award_ratios, evaluate_signals  # noqa: E402
 
 
@@ -63,6 +67,48 @@ class TestPersonalCatalog(unittest.TestCase):
         chemistry = self.by_no[10]
         self.assertNotEqual(chemistry.cs_fit, "核心")
         self.assertTrue(chemistry.opportunity_candidate)
+
+    def test_opportunity_rotation_does_not_put_all_class_two_behind_class_four(self):
+        hints = {
+            self.by_no[5].name: opportunity_priority_hint(
+                self.by_no[5].name, self.config.rules
+            ),
+            self.by_no[4].name: opportunity_priority_hint(
+                self.by_no[4].name, self.config.rules
+            ),
+            self.by_no[79].name: opportunity_priority_hint(
+                self.by_no[79].name, self.config.rules
+            ),
+        }
+        self.assertTrue(all(value > 0 for value in hints.values()), hints)
+        self.assertGreater(hints["全国大学生职业规划大赛"], 0)
+        self.assertGreater(hints["大学生新文科实践创新大赛"], 0)
+        self.assertGreater(hints["两岸新锐设计竞赛·华灿奖"], 0)
+
+    def test_user_curated_opportunities_are_marked_and_searched_first(self):
+        curated = {item.name for item in self.catalog.entries if item.curated_opportunity}
+        self.assertEqual(
+            curated,
+            {
+                "大学生新文科实践创新大赛",
+                "全国大学生职业规划大赛",
+                "两岸新锐设计竞赛·华灿奖",
+            },
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            store = PersonalStore(Path(temp) / "radar.db")
+            try:
+                store.sync_catalog(self.catalog.entries)
+                targets = select_search_targets(
+                    self.config,
+                    store,
+                    self.catalog.entries,
+                    limit=16,
+                )
+                names = {item.name for item in targets}
+                self.assertTrue(curated <= names)
+            finally:
+                store.close()
 
 
 class TestPersonalSignals(unittest.TestCase):
@@ -180,6 +226,18 @@ class TestPersonalAssessment(unittest.TestCase):
         self.assertGreaterEqual(result["high_quality_score"], 50)
         self.assertIn("未找到可复核", " ".join(result["risks"]))
 
+    def test_user_curated_opportunity_is_recommended_without_fabricating_score(self):
+        config = load_personal_config(ROOT)
+        catalog = load_catalog(config)
+        item = next(entry for entry in catalog.entries if entry.no == 5)
+        result = assess_competition(item, [], config.rules)
+        self.assertTrue(result["opportunity_recommended"])
+        self.assertEqual(result["opportunity_status"], "人工确认机会候选")
+        self.assertEqual(result["opportunity_score"], 0)
+        self.assertIn("本人已确认值得尝试", result["tags"])
+        self.assertIn("本人已明确确认", " ".join(result["reasons"]))
+        self.assertIn("仍待补充", " ".join(result["risks"]))
+
     def test_search_result_title_must_match_the_catalog_competition(self):
         self.assertTrue(
             _result_is_relevant(
@@ -224,6 +282,10 @@ class TestPersonalPipeline(unittest.TestCase):
             self.assertTrue(Path(paths["digest"]).exists())
             self.assertTrue(Path(paths["dashboard"]).exists())
             self.assertTrue(Path(paths["latest_json"]).exists())
+            dashboard = lxml_html.fromstring(
+                Path(paths["dashboard"]).read_text(encoding="utf-8")
+            )
+            self.assertEqual(len(dashboard.xpath("//tbody/tr")), 111)
             self.assertFalse(
                 {row["catalog_no"] for row in payload["high_quality"]}
                 & {row["catalog_no"] for row in payload["opportunities"]}

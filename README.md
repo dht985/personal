@@ -70,6 +70,11 @@ python -m personal_radar coverage --quality
 - `scripts/install_personal_task.ps1`：注册独立的每周任务
   `CompRadar-Personal-Weekly`，不修改展示版的 `CompRadar-Weekly`
 
+`config/personal_rules.toml` 中的 `curated_names` 是本人已经确认值得尝试的
+机会型赛事名单。它们会被优先检索和展示为“人工确认机会候选”，但不会伪装成
+已经核实了官方获奖比例；程序仍会继续补充外部证据。独立网页包含完整的 111 项
+目录覆盖表，未推荐、证据不足和检索受限的赛事都不会从页面消失。
+
 展示版现有业务规则与页面不会被自用版修改。
 
 ## 当前运行状态
