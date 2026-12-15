@@ -36,6 +36,15 @@ class TestPersonalCatalog(unittest.TestCase):
         self.assertEqual(len(self.catalog.entries), 111)
         self.assertEqual(self.catalog.version, "2026版")
 
+    def test_weekly_refresh_budget_covers_entire_catalog(self):
+        search = self.config.settings["search"]
+        self.assertGreaterEqual(search["max_competitions_per_run"], 109)
+        self.assertLessEqual(search["refresh_days"], 7)
+        script = (ROOT / "scripts" / "run_personal_weekly.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("personal_radar run --force --limit 120", script)
+
     def test_planned_competitions_are_excluded(self):
         planned = {item.name for item in self.catalog.entries if item.planned}
         self.assertEqual(
@@ -107,6 +116,15 @@ class TestPersonalCatalog(unittest.TestCase):
                 )
                 names = {item.name for item in targets}
                 self.assertTrue(curated <= names)
+                all_targets = select_search_targets(
+                    self.config,
+                    store,
+                    self.catalog.entries,
+                    limit=120,
+                    force=True,
+                )
+                self.assertEqual(len(all_targets), 109)
+                self.assertTrue(all(not item.planned for item in all_targets))
             finally:
                 store.close()
 

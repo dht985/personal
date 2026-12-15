@@ -35,7 +35,9 @@ Write-Log "[$(Get-Stamp)] personal competition radar: weekly run started"
 try {
     $previousEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    python -m personal_radar run *> $lastLog
+    # Unlike the display radar's rolling checks, personal mode must refresh
+    # every catalog entry once a week so old evidence cannot become stale.
+    python -m personal_radar run --force --limit 120 *> $lastLog
     $runCode = $LASTEXITCODE
     $ErrorActionPreference = $previousEap
     if (Test-Path -LiteralPath $lastLog) {

@@ -96,6 +96,15 @@ def _opportunity_markdown(row: dict) -> list[str]:
 
 def render_markdown(payload: dict) -> str:
     stats = payload["stats"]
+    search = payload.get("search") or {}
+    if search.get("enabled"):
+        search_line = (
+            f"本轮定向检索：目标 {search.get('targets', 0)} 项，"
+            f"成功 {search.get('completed', 0)} 项，"
+            f"失败 {search.get('failed', 0)} 项"
+        )
+    else:
+        search_line = f"本轮定向检索：未联网（{search.get('reason') or payload['mode']}）"
     lines = [
         "# 自用版计算机竞赛雷达",
         "",
@@ -106,6 +115,7 @@ def render_markdown(payload: dict) -> str:
         + "、".join(payload["scope"].get("planned_excluded") or ["无"]),
         f"- 搜寻覆盖：已有证据 {stats['evidence_covered']} 项；"
         f"累计定向检索 {stats['searched']} 项",
+        f"- {search_line}",
         "",
         "## 高质量遗漏榜",
         "",
@@ -264,6 +274,12 @@ def _html_card(row: dict, kind: str) -> str:
 
 def render_dashboard(payload: dict) -> str:
     stats = payload["stats"]
+    search = payload.get("search") or {}
+    search_summary = (
+        f"{search.get('completed', 0)}/{search.get('targets', 0)}"
+        if search.get("enabled")
+        else "离线"
+    )
     quality = "".join(
         _html_card(row, "quality") for row in payload["high_quality"]
     ) or "<p>当前没有高质量候选。</p>"
@@ -347,6 +363,7 @@ def render_dashboard(payload: dict) -> str:
   <div class="stats">
     <div class="stat"><b>{stats['catalog_total']}</b>目录赛事</div>
     <div class="stat"><b>{stats['searched']}</b>已定向检索</div>
+    <div class="stat"><b>{search_summary}</b>本轮检索成功</div>
     <div class="stat"><b>{stats['high_quality_recommended']}</b>高质量推荐核验</div>
     <div class="stat"><b>{stats['opportunity_recommended_total']}</b>机会型候选（含合并项）</div>
     <div class="stat"><b>{stats['evidence_covered']}</b>已有证据</div>

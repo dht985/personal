@@ -38,10 +38,10 @@ cache_hours = 24
 max_calls_per_run = 30
 
 # 每个赛事使用的检索式见 personal_rules.toml。
-# 首次运行只查有限数量，后续轮转，避免一次抓取过多页面。
-max_competitions_per_run = 16
+# 每周计划任务会强制刷新全部目录内非计划赛事；120 足以覆盖当前 109 项。
+max_competitions_per_run = 120
 max_results_per_query = 5
 max_detail_pages_per_competition = 2
-refresh_days = 14
+refresh_days = 7
 query_pages = 1
 

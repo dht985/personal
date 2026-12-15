@@ -48,8 +48,8 @@
 资料不足时只进入“待核实”，不会自动判断为容易获奖；社区“水赛”评价只作为辅助证据。
 
 ```powershell
-# 完整运行：只读导入展示版已有证据，再对目录内赛事做定向检索
-python -m personal_radar run --limit 16
+# 立即完整刷新：只读导入展示版已有证据，再对全部目录赛事做定向检索
+python -m personal_radar run --force --limit 120
 
 # 只重新评估本地证据，不联网
 python -m personal_radar run --offline
@@ -69,6 +69,9 @@ python -m personal_radar coverage --quality
 - `personal_outbox/latest.json`：完整结构化结果与来源
 - `scripts/install_personal_task.ps1`：注册独立的每周任务
   `CompRadar-Personal-Weekly`，不修改展示版的 `CompRadar-Weekly`
+
+计划任务每周一 10:15 强制刷新目录内全部非计划赛事，并重新评估完整的 111 项目录；
+报告顶部会记录本轮检索目标、成功和失败数量，单轮失败不会冒充刷新成功。
 
 `config/personal_rules.toml` 中的 `curated_names` 是本人已经确认值得尝试的
 机会型赛事名单。它们会被优先检索和展示为“人工确认机会候选”，但不会伪装成
