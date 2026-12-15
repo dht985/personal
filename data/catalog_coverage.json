@@ -1,47 +1,21 @@
 {
-  "generated_at": "2026-11-02",
+  "generated_at": "2026-12-14",
   "total_catalog": 111,
   "cs_catalog": 38,
-  "recorded": 25,
-  "current_notice": 24,
-  "official_source": 24,
+  "recorded": 29,
+  "current_notice": 28,
+  "official_source": 29,
   "status_counts": {
-    "missing": 13,
-    "current_official": 24,
+    "current_official": 28,
+    "missing": 9,
     "historical_only": 1
   },
   "gaps": [
-    {
-      "catalog_no": 12,
-      "name": "ACM-ICPC国际大学生程序设计竞赛",
-      "category": "二类",
-      "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
     {
       "catalog_no": 18,
       "name": "全国大学生电子设计竞赛",
       "category": "二类",
       "dept": "信息学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
-    {
-      "catalog_no": 30,
-      "name": "全国大学生电子商务“创新、创意及创业”挑战赛",
-      "category": "三类",
-      "dept": "工商管理与旅游管理学院",
       "status": "missing",
       "record_found": false,
       "has_current_notice": false,
@@ -62,6 +36,19 @@
       "notice_count": 0,
       "official_links": [],
       "sample_notice": ""
+    },
+    {
+      "catalog_no": 46,
+      "name": "全国大学生信息安全竞赛",
+      "category": "三类",
+      "dept": "软件学院",
+      "status": "historical_only",
+      "record_found": true,
+      "has_current_notice": false,
+      "has_official_source": true,
+      "notice_count": 3,
+      "official_links": [],
+      "sample_notice": "https://jwc.czu.edu.cn/info/1137/4369.htm"
     },
     {
       "catalog_no": 47,
@@ -90,58 +77,6 @@
       "sample_notice": ""
     },
     {
-      "catalog_no": 51,
-      "name": "中国高校计算机大赛-人工智能创意赛",
-      "category": "三类",
-      "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
-    {
-      "catalog_no": 53,
-      "name": "中国机器人大赛暨RoboCup机器人世界杯中国赛",
-      "category": "三类",
-      "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
-    {
-      "catalog_no": 68,
-      "name": "大学生新一代信息通信科技大赛",
-      "category": "三类",
-      "dept": "信息学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
-    {
-      "catalog_no": 70,
-      "name": "全国大学生集成电路创新创业大赛",
-      "category": "三类",
-      "dept": "信息学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
-      "official_links": [],
-      "sample_notice": ""
-    },
-    {
       "catalog_no": 75,
       "name": "全国大学生机器人大赛—RoboTac",
       "category": "三类",
@@ -155,17 +90,30 @@
       "sample_notice": ""
     },
     {
+      "catalog_no": 97,
+      "name": "中国高校智能机器人创意大赛",
+      "category": "四类",
+      "dept": "软件学院",
+      "status": "missing",
+      "record_found": false,
+      "has_current_notice": false,
+      "has_official_source": false,
+      "notice_count": 0,
+      "official_links": [],
+      "sample_notice": ""
+    },
+    {
       "catalog_no": 104,
       "name": "全国大学生软件创新大赛",
       "category": "四类",
       "dept": "信息学院",
-      "status": "historical_only",
-      "record_found": true,
+      "status": "missing",
+      "record_found": false,
       "has_current_notice": false,
       "has_official_source": false,
-      "notice_count": 1,
+      "notice_count": 0,
       "official_links": [],
-      "sample_notice": "http://mp.weixin.qq.com/s?src=11&timestamp=1793629148&ver=7064&signature=Gbq4sSbJeNAcsuOBxsQiYogeJDKUR9a3Q7IJqEfscl9ifO2Ju9oqOpgBHdFr4TjXRy0chrEayRyKqC*QIaBtcbWSj5HeJX6HSDO8ft*5kgClFUWjw*NTv6pdNpRlOWza&new=1"
+      "sample_notice": ""
     },
     {
       "catalog_no": 105,
@@ -200,13 +148,13 @@
       "name": "ACM-ICPC国际大学生程序设计竞赛",
       "category": "二类",
       "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 2,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "https://sds.cuhk.edu.cn/node/2358"
     },
     {
       "catalog_no": 18,
@@ -230,7 +178,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 1,
+      "notice_count": 2,
       "official_links": [
         "http://www.csiam.org.cn/",
         "http://www.mcm.edu.cn/"
@@ -255,13 +203,13 @@
       "name": "全国大学生电子商务“创新、创意及创业”挑战赛",
       "category": "三类",
       "dept": "工商管理与旅游管理学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 1,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4445.htm"
     },
     {
       "catalog_no": 45,
@@ -281,13 +229,13 @@
       "name": "全国大学生信息安全竞赛",
       "category": "三类",
       "dept": "软件学院",
-      "status": "current_official",
+      "status": "historical_only",
       "record_found": true,
-      "has_current_notice": true,
+      "has_current_notice": false,
       "has_official_source": true,
-      "notice_count": 1,
+      "notice_count": 3,
       "official_links": [],
-      "sample_notice": "https://security.ouc.edu.cn/2026/0914/c26639a537134/page.htm"
+      "sample_notice": "https://jwc.czu.edu.cn/info/1137/4369.htm"
     },
     {
       "catalog_no": 47,
@@ -341,22 +289,22 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 3,
+      "notice_count": 1,
       "official_links": [],
-      "sample_notice": "https://m.kuaiji.com/baoyan/3695181569.html"
+      "sample_notice": "https://xk.qust.edu.cn/info/1047/5927.htm"
     },
     {
       "catalog_no": 51,
       "name": "中国高校计算机大赛-人工智能创意赛",
       "category": "三类",
       "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 3,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "https://cxcy.sut.edu.cn/info/1098/8522.htm"
     },
     {
       "catalog_no": 52,
@@ -367,7 +315,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 1,
+      "notice_count": 2,
       "official_links": [
         "http://net.c4best.cn/"
       ],
@@ -378,13 +326,13 @@
       "name": "中国机器人大赛暨RoboCup机器人世界杯中国赛",
       "category": "三类",
       "dept": "软件学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 7,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "https://www.smee.uestc.edu.cn/info/1107/23168.htm"
     },
     {
       "catalog_no": 54,
@@ -395,9 +343,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 2,
+      "notice_count": 3,
       "official_links": [],
-      "sample_notice": "https://jwc.zjhzu.edu.cn/2026/0410/c661a40923/page.htm"
+      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4230.htm"
     },
     {
       "catalog_no": 55,
@@ -421,7 +369,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 18,
+      "notice_count": 17,
       "official_links": [
         "http://bbs.siemenscup-cimc.org.cn/forum.php",
         "http://jyt.hubei.gov.cn",
@@ -440,7 +388,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 1,
+      "notice_count": 3,
       "official_links": [],
       "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4331.htm"
     },
@@ -449,13 +397,13 @@
       "name": "大学生新一代信息通信科技大赛",
       "category": "三类",
       "dept": "信息学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 6,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "https://as.hut.edu.cn/info/1207/25895.htm"
     },
     {
       "catalog_no": 69,
@@ -481,13 +429,13 @@
       "name": "全国大学生集成电路创新创业大赛",
       "category": "三类",
       "dept": "信息学院",
-      "status": "missing",
-      "record_found": false,
-      "has_current_notice": false,
-      "has_official_source": false,
-      "notice_count": 0,
+      "status": "current_official",
+      "record_found": true,
+      "has_current_notice": true,
+      "has_official_source": true,
+      "notice_count": 7,
       "official_links": [],
-      "sample_notice": ""
+      "sample_notice": "http://qihang.hrbeu.edu.cn/2026/0202/c3223a345628/page.htm"
     },
     {
       "catalog_no": 71,
@@ -498,9 +446,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 4,
+      "notice_count": 7,
       "official_links": [],
-      "sample_notice": "https://ci.tongji.edu.cn/c3/b4/c30674a377780/page.htm"
+      "sample_notice": "https://cxcy.sut.edu.cn/info/1098/8452.htm"
     },
     {
       "catalog_no": 72,
@@ -511,9 +459,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 2,
+      "notice_count": 6,
       "official_links": [],
-      "sample_notice": "https://jwc.cwxu.edu.cn/info/1094/5761.htm"
+      "sample_notice": "https://www.hitwh.edu.cn/_t231/2026/0826/c5449a219364/page.htm"
     },
     {
       "catalog_no": 73,
@@ -524,7 +472,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 10,
+      "notice_count": 7,
       "official_links": [],
       "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4209.htm"
     },
@@ -537,7 +485,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 1,
+      "notice_count": 3,
       "official_links": [],
       "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4190.htm"
     },
@@ -563,9 +511,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 13,
+      "notice_count": 7,
       "official_links": [],
-      "sample_notice": "https://cxcy.huat.edu.cn/info/1013/3530.htm"
+      "sample_notice": "https://cxcy.sut.edu.cn/info/1098/8322.htm"
     },
     {
       "catalog_no": 93,
@@ -576,11 +524,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 3,
-      "official_links": [
-        "https://www.matiji.net/exam/contest/topic2026?id=68"
-      ],
-      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4179.htm"
+      "notice_count": 5,
+      "official_links": [],
+      "sample_notice": "https://sfzx.yangtzeu.edu.cn/info/1058/1712.htm"
     },
     {
       "catalog_no": 94,
@@ -591,7 +537,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 7,
+      "notice_count": 5,
       "official_links": [],
       "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4389.htm"
     },
@@ -604,15 +550,15 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 7,
+      "notice_count": 8,
       "official_links": [
         "http://2025.ncccu.org.cn/",
-        "https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20260706/cf496765dc3aedef986458c30b5be6cb.pdf",
+        "https://ncccu2026.oss-cn-zhangjiakou.aliyuncs.com/ueditor/20260804/95987b497d975b7d2be334220d5cbd74.pdf",
+        "http://qm.qq.com/q/UxJChiBw0I",
         "http://cp.52jingsai.com/qrcode/163",
-        "http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=34011102001686",
-        "https://v.yunaq.com/certificate?domain=www.ncccu.org.cn&from=label&code=90020"
+        "http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=34011102001686"
       ],
-      "sample_notice": "https://www.ncccu.org.cn/index/Cms/content.html?id=374"
+      "sample_notice": "https://www.ncccu.org.cn/index/Cms/content.html?id=371"
     },
     {
       "catalog_no": 96,
@@ -623,7 +569,7 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 3,
+      "notice_count": 2,
       "official_links": [
         "https://p3dds.3ddl.net/",
         "https://xlsszgf.3ddl.net/",
@@ -631,20 +577,20 @@
         "https://df.3ddl.net/",
         "https://3dvr.3ddl.net/"
       ],
-      "sample_notice": "https://3dds.3ddl.net/index.php?ctl=Informationlist&met=newsdetails&id=754"
+      "sample_notice": "https://3dds.3ddl.net/index.php?ctl=Informationlist&met=newsdetails&id=764"
     },
     {
       "catalog_no": 97,
       "name": "中国高校智能机器人创意大赛",
       "category": "四类",
       "dept": "软件学院",
-      "status": "current_official",
-      "record_found": true,
-      "has_current_notice": true,
-      "has_official_source": true,
-      "notice_count": 6,
+      "status": "missing",
+      "record_found": false,
+      "has_current_notice": false,
+      "has_official_source": false,
+      "notice_count": 0,
       "official_links": [],
-      "sample_notice": "https://54shine.neepu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbnewsid=126300&wbtreeid=1246"
+      "sample_notice": ""
     },
     {
       "catalog_no": 98,
@@ -655,9 +601,9 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 5,
+      "notice_count": 1,
       "official_links": [],
-      "sample_notice": "https://cxxy.lntu.edu.cn/info/1134/5175.htm"
+      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4315.htm"
     },
     {
       "catalog_no": 102,
@@ -668,9 +614,11 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 2,
-      "official_links": [],
-      "sample_notice": "https://www.lncu.edu.cn/cxcyxy/29096.html"
+      "notice_count": 3,
+      "official_links": [
+        "https://www.cspro.org/"
+      ],
+      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4415.htm"
     },
     {
       "catalog_no": 103,
@@ -681,25 +629,24 @@
       "record_found": true,
       "has_current_notice": true,
       "has_official_source": true,
-      "notice_count": 2,
+      "notice_count": 1,
       "official_links": [
-        "http://www.51ds.org.cn/",
-        "https://www.qingsuyun.com/h5/e/192828/218/"
+        "http://www.51ds.org.cn/"
       ],
-      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4159.htm"
+      "sample_notice": "https://jwc.ynu.edu.cn/info/1009/4416.htm"
     },
     {
       "catalog_no": 104,
       "name": "全国大学生软件创新大赛",
       "category": "四类",
       "dept": "信息学院",
-      "status": "historical_only",
-      "record_found": true,
+      "status": "missing",
+      "record_found": false,
       "has_current_notice": false,
       "has_official_source": false,
-      "notice_count": 1,
+      "notice_count": 0,
       "official_links": [],
-      "sample_notice": "http://mp.weixin.qq.com/s?src=11&timestamp=1793629148&ver=7064&signature=Gbq4sSbJeNAcsuOBxsQiYogeJDKUR9a3Q7IJqEfscl9ifO2Ju9oqOpgBHdFr4TjXRy0chrEayRyKqC*QIaBtcbWSj5HeJX6HSDO8ft*5kgClFUWjw*NTv6pdNpRlOWza&new=1"
+      "sample_notice": ""
     },
     {
       "catalog_no": 105,
