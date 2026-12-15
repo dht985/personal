@@ -24,10 +24,8 @@ def _print_summary(payload: dict) -> None:
     stats = payload["stats"]
     print(
         f"目录 {stats['catalog_total']} 项；"
-        f"高质量推荐核验 {stats['high_quality_recommended']} 项；"
-        f"高质量待核实 {stats['high_quality_pending']} 项；"
         f"机会型候选 {stats['opportunity_recommended_total']} 项"
-        f"（其中双标签合并 {stats['opportunity_dual_tagged']} 项）；"
+        f"（其中本人确认 {stats.get('opportunity_curated', 0)} 项）；"
         f"已有证据 {stats['evidence_covered']} 项。"
     )
 
@@ -96,19 +94,14 @@ def cmd_coverage(args) -> int:
         print("还没有结果数据，请先执行：python -m personal_radar run")
         return 1
     payload = json.loads(config.latest_json_path.read_text(encoding="utf-8"))
-    rows = payload["high_quality"] if args.quality else payload["all"]
+    rows = payload["all"]
     print(f"共 {len(rows)} 项：")
     for row in rows:
         category = row["category"]
         no = row["catalog_no"]
-        if args.quality:
-            status = row.get("high_quality_status") or "未评估"
-            score = row.get("high_quality_score")
-            evidence = row.get("evidence_count", 0)
-        else:
-            status = row.get("opportunity_status") or "未评估"
-            score = row.get("opportunity_score")
-            evidence = row.get("evidence_count", 0)
+        status = row.get("opportunity_status") or "未评估"
+        score = row.get("opportunity_score")
+        evidence = row.get("evidence_count", 0)
         print(
             f"{no:>3} {category} {row['name']} | {status} | "
             f"{score if score is not None else '-'} 分 | 证据 {evidence}"
@@ -143,11 +136,11 @@ def main(argv: list[str] | None = None) -> int:
     _utf8()
     parser = argparse.ArgumentParser(
         prog="personal_radar",
-        description="目录专用的自用版计算机竞赛雷达",
+        description="目录专用的自用版机会型竞赛“水赛”雷达",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    run = sub.add_parser("run", help="检索目录内赛事并生成双榜")
+    run = sub.add_parser("run", help="检索目录内赛事并生成机会型水赛榜")
     run.add_argument("--offline", action="store_true", help="不联网，只用已有证据")
     run.add_argument(
         "--no-search", action="store_true", help="不执行新检索，只重新评估"
@@ -167,9 +160,6 @@ def main(argv: list[str] | None = None) -> int:
     status.set_defaults(func=cmd_status)
 
     coverage = sub.add_parser("coverage", help="查看目录覆盖与当前状态")
-    coverage.add_argument(
-        "--quality", action="store_true", help="只列出高质量榜候选"
-    )
     coverage.set_defaults(func=cmd_coverage)
 
     doctor = sub.add_parser("doctor", help="检查目录、目录结构和数据库")

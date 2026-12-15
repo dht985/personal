@@ -23,12 +23,13 @@ python -m radar dashboard --open
 仓库也包含独立的目录专用自用版，不影响上述展示版：
 
 ```powershell
-python -m personal_radar run --limit 16
+python -m personal_radar run --force --limit 120
 python -m personal_radar report --open
 python -m unittest tests.test_personal_radar -v
 ```
 
-自用版只处理 2026 认定目录，输出“高质量遗漏榜”和“机会型水赛榜”。
+自用版只处理 2026 认定目录，只输出“机会型水赛榜”；高质量竞赛由本人自行查看，
+不进入自用版的评分与排序。
 它使用独立包 `personal_radar/`、配置 `config/personal_*.toml`、数据库
 `personal_data/personal_radar.db` 和输出目录 `personal_outbox/`。
 外校校内赛证据不会计为云大适用规则；来源缺失时只进入待核实。

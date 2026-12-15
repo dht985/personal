@@ -14,7 +14,7 @@ from lxml import html as lxml_html
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from personal_radar.assess import assess_competition  # noqa: E402
+from personal_radar.assess import assess_opportunity  # noqa: E402
 from personal_radar.catalog import load_catalog, opportunity_priority_hint  # noqa: E402
 from personal_radar.config import load_personal_config  # noqa: E402
 from personal_radar.evidence import Evidence  # noqa: E402
@@ -53,29 +53,19 @@ class TestPersonalCatalog(unittest.TestCase):
         )
         for item in self.catalog.entries:
             if item.planned:
-                self.assertFalse(item.high_quality_candidate)
                 self.assertFalse(item.opportunity_candidate)
+            self.assertFalse(item.high_quality_candidate)
+            self.assertEqual(item.cs_fit, "不参与")
 
-    def test_high_quality_requires_class_one_or_two_and_cs_relevance(self):
-        icpc = self.by_no[12]
-        self.assertTrue(icpc.high_quality_candidate)
-        self.assertEqual(icpc.category, "二类")
-        self.assertEqual(icpc.cs_fit, "核心")
-
-        class_three_software = self.by_no[45]
-        self.assertFalse(class_three_software.high_quality_candidate)
-        self.assertTrue(class_three_software.opportunity_candidate)
-
+    def test_self_use_radar_does_not_manage_high_quality_or_cs_relevance(self):
         new_humanities = self.by_no[5]
-        self.assertEqual(new_humanities.cs_fit, "弱")
         self.assertFalse(new_humanities.high_quality_candidate)
-        # 与计算机弱相关不影响它留在机会榜调查池中。
         self.assertTrue(new_humanities.opportunity_candidate)
-
-    def test_opportunity_pool_does_not_require_cs_relevance(self):
+        self.assertEqual(new_humanities.cs_fit, "不参与")
         chemistry = self.by_no[10]
-        self.assertNotEqual(chemistry.cs_fit, "核心")
         self.assertTrue(chemistry.opportunity_candidate)
+        icpc = self.by_no[12]
+        self.assertFalse(icpc.high_quality_candidate)
 
     def test_opportunity_rotation_does_not_put_all_class_two_behind_class_four(self):
         hints = {
@@ -232,23 +222,22 @@ class TestPersonalSignals(unittest.TestCase):
 
 
 class TestPersonalAssessment(unittest.TestCase):
-    def test_high_quality_record_contains_explainable_dimensions(self):
+    def test_assessment_contains_only_opportunity_fields(self):
         config = load_personal_config(ROOT)
         catalog = load_catalog(config)
         icpc = next(item for item in catalog.entries if item.no == 12)
-        result = assess_competition(icpc, [], config.rules)
+        result = assess_opportunity(icpc, [], config.rules)
         self.assertEqual(result["catalog_no"], 12)
         self.assertEqual(result["category"], "二类")
-        self.assertEqual(result["cs_fit"], "核心")
-        self.assertEqual(result["high_quality_status"], "待核实获奖难度")
-        self.assertGreaterEqual(result["high_quality_score"], 50)
+        self.assertNotIn("high_quality_score", result)
+        self.assertNotIn("high_quality_status", result)
         self.assertIn("未找到可复核", " ".join(result["risks"]))
 
     def test_user_curated_opportunity_is_recommended_without_fabricating_score(self):
         config = load_personal_config(ROOT)
         catalog = load_catalog(config)
         item = next(entry for entry in catalog.entries if entry.no == 5)
-        result = assess_competition(item, [], config.rules)
+        result = assess_opportunity(item, [], config.rules)
         self.assertTrue(result["opportunity_recommended"])
         self.assertEqual(result["opportunity_status"], "人工确认机会候选")
         self.assertEqual(result["opportunity_score"], 0)
@@ -304,10 +293,8 @@ class TestPersonalPipeline(unittest.TestCase):
                 Path(paths["dashboard"]).read_text(encoding="utf-8")
             )
             self.assertEqual(len(dashboard.xpath("//tbody/tr")), 111)
-            self.assertFalse(
-                {row["catalog_no"] for row in payload["high_quality"]}
-                & {row["catalog_no"] for row in payload["opportunities"]}
-            )
+            self.assertNotIn("high_quality", payload)
+            self.assertNotIn("高质量遗漏榜", Path(paths["digest"]).read_text(encoding="utf-8"))
 
     def test_scope_declares_no_catalog_external_discovery_or_szcp_check(self):
         config = load_personal_config(ROOT)
@@ -329,6 +316,8 @@ class TestPersonalPipeline(unittest.TestCase):
             )
             self.assertTrue(payload["scope"]["catalog_only"])
             self.assertFalse(payload["scope"]["checks_comprehensive_score"])
+            self.assertFalse(payload["scope"]["high_quality_managed"])
+            self.assertEqual(payload["scope"]["manages"], "opportunity_only")
 
 
 if __name__ == "__main__":

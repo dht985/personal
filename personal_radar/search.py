@@ -70,7 +70,7 @@ def select_search_targets(
     limit: int | None = None,
     force: bool = False,
 ) -> list[CatalogCompetition]:
-    """优先查高质量候选，再按低门槛线索轮转机会榜候选。"""
+    """只按人工确认和机会特征选择水赛检索目标。"""
     limit = limit or int(
         config.settings.get("search", {}).get("max_competitions_per_run", 16)
     )
@@ -86,10 +86,8 @@ def select_search_targets(
     eligible = [item for item in candidates if due(item)]
     def priority(item: CatalogCompetition):
         checked = _parse_time(state.get(item.no, {}).get("last_checked"))
-        # 高质量候选必须覆盖；随后按机会特征跨一至四类轮转，不能把
-        # 二类/三类中的低门槛赛事排到所有四类赛事之后。
+        # 机会特征跨一至四类统一排序，类别高低不代表参赛成本。
         return (
-            0 if item.high_quality_candidate else 1,
             0 if item.curated_opportunity else 1,
             -opportunity_priority_hint(item.name, config.rules),
             checked or datetime.min.replace(tzinfo=datetime.now().astimezone().tzinfo),

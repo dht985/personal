@@ -1,18 +1,10 @@
-"""两类榜单的独立评估规则。"""
+"""自用版“水赛”机会评估。"""
 
 from __future__ import annotations
 
 from .catalog import CatalogCompetition
 from .evidence import Evidence, now_iso
 from .signals import evaluate_signals
-
-
-def _category_points(category: str) -> int:
-    return {"一类": 30, "二类": 25}.get(category, 0)
-
-
-def _cs_points(cs_fit: str) -> int:
-    return {"核心": 25, "相关": 15}.get(cs_fit, 0)
 
 
 def _source_links(evidences: list[Evidence], limit: int = 6) -> list[dict]:
@@ -40,79 +32,32 @@ def _source_links(evidences: list[Evidence], limit: int = 6) -> list[dict]:
     return out
 
 
-def assess_competition(
+def assess_opportunity(
     item: CatalogCompetition,
     evidences: list[Evidence],
     rules: dict,
 ) -> dict:
-    signals = evaluate_signals(
-        evidences,
-        rules,
-        class_candidate=item.high_quality_candidate,
-    )
-    high_quality_score: int | None = None
-    high_quality_status: str | None = None
-    high_quality_reasons: list[str] = []
-    high_quality_risks: list[str] = []
+    signals = evaluate_signals(evidences, rules)
     curated_recommended = False
-
-    if item.high_quality_candidate:
-        minimum = int(rules.get("high_quality", {}).get("minimum_award_ease", 25))
-        category_points = _category_points(item.category)
-        cs_points = _cs_points(item.cs_fit)
-        award_points = round(signals.award_ease_score / 100 * 35)
-        confidence_points = round(signals.confidence / 100 * 10)
-        high_quality_score = min(
-            100,
-            category_points + cs_points + award_points + confidence_points,
-        )
-        high_quality_reasons.extend(
-            [
-                f"目录类别：{item.category}（{category_points} 分）",
-                f"计算机相关性：{item.cs_fit}（{cs_points} 分，{item.cs_reason}）",
-            ]
-        )
-        high_quality_risks.extend(signals.risks)
-        if signals.explicit_ineligible:
-            high_quality_status = "资格不符"
-            high_quality_risks.append("公开材料显示存在报名资格限制")
-        elif (
-            signals.award_ease_verified
-            and signals.award_ease_score >= minimum
-        ):
-            high_quality_status = "推荐核验"
-            high_quality_reasons.append(
-                f"获奖难度证据达到阈值：{signals.award_ease_score}/100"
-            )
-        elif signals.award_ease_verified:
-            high_quality_status = "获奖难度偏高"
-            high_quality_risks.append(
-                f"已有获奖证据，但相对易获奖分仅 {signals.award_ease_score}/100"
-            )
-        else:
-            high_quality_status = "待核实获奖难度"
-            high_quality_risks.append("尚未找到足够可靠的获奖比例或难度评价")
 
     if item.opportunity_candidate:
         if signals.explicit_ineligible:
-            opportunity_status = "资格不符"
+            status = "资格不符"
         elif item.curated_opportunity:
             curated_recommended = True
-            opportunity_status = "人工确认机会候选"
+            status = "人工确认机会候选"
         elif signals.opportunity_recommended:
-            opportunity_status = "推荐关注"
+            status = "推荐关注"
         elif not evidences:
-            opportunity_status = "待检索"
+            status = "待检索"
         elif signals.opportunity_score >= 25 or signals.award_ease_verified:
-            opportunity_status = "证据不足"
+            status = "证据不足"
         else:
-            opportunity_status = "暂不突出"
+            status = "暂不突出"
     else:
-        opportunity_status = "已规划，不推荐"
+        status = "已规划，不推荐"
 
     tags: list[str] = []
-    if high_quality_status == "推荐核验":
-        tags.append("高质量遗漏")
     if signals.opportunity_recommended or curated_recommended:
         tags.append("机会型水赛候选")
     if curated_recommended:
@@ -138,19 +83,12 @@ def assess_competition(
         "category": item.category,
         "department": item.department,
         "owner": item.owner,
-        "cs_fit": item.cs_fit,
-        "cs_reason": item.cs_reason,
         "planned": item.planned,
         "curated_opportunity": item.curated_opportunity,
-        "high_quality_candidate": item.high_quality_candidate,
         "opportunity_candidate": item.opportunity_candidate,
         "tags": tags,
-        "high_quality_score": high_quality_score,
-        "high_quality_status": high_quality_status,
-        "high_quality_reasons": high_quality_reasons,
-        "high_quality_risks": high_quality_risks,
         "opportunity_score": signals.opportunity_score,
-        "opportunity_status": opportunity_status,
+        "opportunity_status": status,
         "opportunity_recommended": (
             signals.opportunity_recommended or curated_recommended
         ),
@@ -175,4 +113,3 @@ def assess_competition(
         ),
         "assessed_at": now_iso(),
     }
-

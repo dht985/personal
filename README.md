@@ -32,19 +32,17 @@
 > 里面写了架构地图、刻意的设计取舍、已知弱点和最值得看的三个文件。
 > 如果要做第二轮评审，请看 [REVIEW_REQUEST.md](REVIEW_REQUEST.md)（上一轮意见的处理结果 + 本轮重点）。
 
-## 自用版：目录专用双榜雷达
+## 自用版：目录专用机会型“水赛”雷达
 
 仓库还包含一个与展示版隔离的自用版本，入口为 `python -m personal_radar`。
 它只使用《云南大学认定本科生学科竞赛目录（2026版）》，不搜索或新增目录外赛事，
 也不判断赛事能否加综测。自用版有独立的配置、SQLite 数据库、网页和运行日志。
 
-它只产出两张榜单：
+它只负责筛选**机会型“水赛”**：不限目录类别，不要求计算机相关，但要有证据表明
+计科本科生可以参加、门槛和投入较低、获奖机会较大。高质量竞赛由本人自行查看，
+不再进入自用版的评分、排序和展示范围。
 
-1. **高质量遗漏榜**：目录一类、二类，与计算机专业相关，并优先寻找获奖相对容易的项目。
-2. **机会型“水赛”榜**：不限目录类别，不要求计算机相关，但必须有证据表明计科本科生
-   可以参加、门槛和投入较低、获奖机会较大。
-
-已经确定的“全国大学生数学竞赛”和“全国大学生数学建模竞赛”会从两张榜单中排除。
+已经确定的“全国大学生数学竞赛”和“全国大学生数学建模竞赛”会从机会榜中排除。
 资料不足时只进入“待核实”，不会自动判断为容易获奖；社区“水赛”评价只作为辅助证据。
 
 ```powershell
@@ -57,14 +55,14 @@ python -m personal_radar run --offline
 # 查看结果并打开独立网页
 python -m personal_radar status
 python -m personal_radar report --open
-python -m personal_radar coverage --quality
+python -m personal_radar coverage
 ```
 
 主要文件：
 
 - `config/personal_settings.toml`：路径、刷新频率、抓取预算
-- `config/personal_rules.toml`：计算机相关性、已规划赛事、机会型推荐阈值
-- `personal_outbox/digest-latest.md`：自用版双榜周报
+- `config/personal_rules.toml`：已规划赛事、机会型推荐阈值、人工确认名单
+- `personal_outbox/digest-latest.md`：自用版“水赛”周报
 - `personal_outbox/dashboard.html`：自用版网页
 - `personal_outbox/latest.json`：完整结构化结果与来源
 - `scripts/install_personal_task.ps1`：注册独立的每周任务
