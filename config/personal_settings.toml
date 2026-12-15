@@ -1,0 +1,47 @@
+# 自用版竞赛雷达配置。
+# 自用版只使用 2026 版学校认定目录，不搜索或新增目录外赛事。
+
+[paths]
+catalog = "data/catalog_ynu_2026.json"
+display_candidates = "data/candidates.json"
+data = "personal_data"
+raw = "personal_data/raw"
+db = "personal_data/personal_radar.db"
+output = "personal_outbox"
+latest_json = "personal_outbox/latest.json"
+digest = "personal_outbox/digest-latest.md"
+dashboard = "personal_outbox/dashboard.html"
+
+[http]
+user_agent = "YNU-Personal-CompRadar/0.1 (catalog-only undergraduate use)"
+timeout_seconds = 20
+attachment_timeout_seconds = 10
+attachment_max_retries = 1
+min_host_interval_seconds = 1.2
+max_retries = 2
+cache_ttl_hours = 24
+save_raw = true
+
+[run]
+# 现有展示版快照只作为已经核验过的本地证据输入，不会被修改。
+include_display_snapshot = true
+# 每项赛事最多展示多少条支撑证据。
+max_evidence_per_competition = 20
+
+[search]
+# 与展示版保持相同机制：配置密钥时使用结构化 API，否则退回公开引擎。
+provider = "serpapi"
+engine = "baidu"
+key_env = "PERSONAL_RADAR_SERPAPI_KEY"
+num_results = 8
+cache_hours = 24
+max_calls_per_run = 30
+
+# 每个赛事使用的检索式见 personal_rules.toml。
+# 首次运行只查有限数量，后续轮转，避免一次抓取过多页面。
+max_competitions_per_run = 16
+max_results_per_query = 5
+max_detail_pages_per_competition = 2
+refresh_days = 14
+query_pages = 1
+

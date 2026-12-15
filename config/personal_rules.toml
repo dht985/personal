@@ -1,0 +1,70 @@
+# 自用版筛选规则。
+# 关键边界：候选池固定为目录；不判断综测，不扩展目录外赛事。
+
+[planned]
+# 已确定由本人执行，因此不再作为“遗漏赛事”重复推荐。
+names = [
+  "全国大学生数学竞赛",
+  "全国大学生数学建模竞赛",
+]
+
+[cs_relevance]
+core_terms = [
+  "计算机", "软件", "程序", "算法", "人工智能", "大数据", "数据科学",
+  "信息安全", "网络安全", "网络技术", "嵌入式", "集成电路", "芯片",
+  "开源", "物联网", "机器人", "ICPC", "ACM", "CTF", "ICT", "人工智能算法",
+  "数字技术", "电子设计", "信息通信", "计算机系统",
+]
+related_terms = [
+  "创新大赛", "挑战杯", "创新年会", "工程实践", "创新创业", "创客",
+  "金融科技", "电子商务", "数字素养", "智能制造", "智能汽车",
+  "数字建筑", "三维数字化", "飞行器", "智能机器人",
+]
+core_departments = ["软件学院", "信息学院"]
+non_cs_terms = ["新文科"]
+
+[high_quality]
+categories = ["一类", "二类"]
+cs_fit_required = ["核心", "相关"]
+# 没有获奖难度证据时仍会展示为待核实，但不会标记为“推荐核验”。
+minimum_award_ease = 25
+
+[opportunity]
+# 机会榜不限制目录类别，也不要求与计算机专业相关。
+# “通过资格门槛”仍需由规则或公开证据支持。
+minimum_score = 50
+minimum_award_points = 15
+minimum_positive_signal_groups = 2
+# 仅有“线上报名”不能证明投入低；至少还要有免费、材料少或公开低投入评价。
+minimum_effort_points = 15
+
+[signals]
+# 机会分满分构成：资格与低门槛 30 + 低投入 30 + 获奖机会 35 + 证据完整度 5。
+eligible_base = 8
+broad_eligibility = 12
+individual_or_online = 10
+free_entry = 8
+online_entry = 7
+simple_material = 8
+community_low_effort = 15
+ratio_50plus = 35
+ratio_30_49 = 30
+ratio_20_29 = 23
+ratio_10_19 = 14
+community_easy_award = 26
+official_apology_award = 6
+evidence_group_bonus = 4
+explicit_ineligible_penalty = -40
+research_only_penalty = -22
+hardware_penalty = -18
+onsite_travel_penalty = -10
+high_effort_penalty = -18
+high_fee_200_penalty = -12
+high_fee_500_penalty = -28
+
+[queries]
+templates = [
+  '"{name}" 获奖比例 奖项设置',
+  '"{name}" 难度 水赛 评价 经验',
+]
+

@@ -9,6 +9,10 @@ data/radar.db-shm
 data/candidates.json
 data/demo/
 
+# 自用版运行产物（独立于展示版）
+personal_data/
+personal_outbox/
+
 # 早期侦察阶段的临时输出
 data/recon_report.json
 data/search_probe.json

@@ -20,6 +20,19 @@ python -m radar dashboard --open
 不需要任何密钥也能跑：默认走官方栏目直采 + 公开引擎兜底。
 配置 SerpApi 密钥（`COMPRADAR_SERPAPI_KEY`）后，检索会切到百度索引，质量明显更好。
 
+仓库也包含独立的目录专用自用版，不影响上述展示版：
+
+```powershell
+python -m personal_radar run --limit 16
+python -m personal_radar report --open
+python -m unittest tests.test_personal_radar -v
+```
+
+自用版只处理 2026 认定目录，输出“高质量遗漏榜”和“机会型水赛榜”。
+它使用独立包 `personal_radar/`、配置 `config/personal_*.toml`、数据库
+`personal_data/personal_radar.db` 和输出目录 `personal_outbox/`。
+外校校内赛证据不会计为云大适用规则；来源缺失时只进入待核实。
+
 ## 3. 架构地图
 
 | 模块 | 职责 | 看代码建议 |
