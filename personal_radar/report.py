@@ -56,13 +56,24 @@ def _quality_markdown(row: dict) -> list[str]:
 
 def _opportunity_markdown(row: dict) -> list[str]:
     breakdown = row["signal_breakdown"]
+    score_text = (
+        "人工确认（外部量化证据尚不完整；机器证据分 0/100）"
+        if row.get("curated_opportunity")
+        else f"{row['opportunity_score']}/100"
+    )
     lines = [
         f"### {row['name']}",
         "",
         f"- 状态：**{row['opportunity_status']}**",
-        f"- 机会分：{row['opportunity_score']}/100"
-        f"（资格 {breakdown['eligibility']} / 低投入 {breakdown['effort']}"
-        f" / 获奖 {breakdown['award']} / 交叉证据 {breakdown['evidence']}）",
+        f"- 机会分：{score_text}"
+        + (
+            ""
+            if row.get("curated_opportunity")
+            else (
+                f"（资格 {breakdown['eligibility']} / 低投入 {breakdown['effort']}"
+                f" / 获奖 {breakdown['award']} / 交叉证据 {breakdown['evidence']}）"
+            )
+        ),
         f"- 目录：{row['category']}；不要求与计算机专业相关",
     ]
     if row.get("curated_opportunity"):
@@ -209,6 +220,12 @@ def _html_card(row: dict, kind: str) -> str:
         if kind == "quality"
         else row.get("opportunity_score")
     )
+    if kind == "opportunity" and row.get("curated_opportunity"):
+        score_html = '<div class="score">人工<small>确认</small></div>'
+    else:
+        score_html = (
+            f'<div class="score">{html.escape(str(score))}<small>/100</small></div>'
+        )
     reasons = row.get("high_quality_reasons") if kind == "quality" else row.get("reasons")
     risks = row.get("high_quality_risks") if kind == "quality" else row.get("risks")
     tags = "".join(
@@ -232,7 +249,7 @@ def _html_card(row: dict, kind: str) -> str:
     <article class="card">
       <div class="card-head">
         <div><h3>{html.escape(row['name'])}</h3>{tags}</div>
-        <div class="score">{html.escape(str(score))}<small>/100</small></div>
+        {score_html}
       </div>
       <p class="meta">{html.escape(row['category'])} · {html.escape(row['department'])}
          · {html.escape(str(status or '未评估'))}
